@@ -30,7 +30,7 @@ Cześć! 🚗 Zbudowałem aplikację do kontroli wydatków na auto – Tankvia. 
 • 22 języki, wiele walut, km lub mile
 • 4 kolorystyki, jasny i ciemny motyw, lupa do 200%
 • Działa bez internetu (oprócz map i tras)
-• Bez konta i bez reklam – dane zostają na Twoim telefonie, z kopią zapasową i eksportem do Excela
+• Bez zakładania konta – auta, wpisy i zdjęcia zapisane na Twoim telefonie, z kopią zapasową i eksportem do Excela
 
 Więcej na zdjęciach 👇
 

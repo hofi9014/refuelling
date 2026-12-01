@@ -49,5 +49,5 @@ COMMON PROBLEMS
 • iPhone – unfortunately testing works only on Android.
 • Updates arrive automatically through the Play Store.
 
-The app is free, has no ads and needs no account. Your data stays on your phone.
+The app is free and needs no account. Your cars, entries and photos are stored on your phone.
 Thank you! 🙂

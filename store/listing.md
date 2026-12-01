@@ -54,7 +54,7 @@ Tankvia to prosty i czytelny dziennik Twojego samochodu. Zapisuj tankowania, spr
 • Kopia zapasowa i eksport do CSV (Excel)
 
 🔒 PRYWATNOŚĆ
-Twoje dane są zapisywane wyłącznie na Twoim telefonie. Bez kont, bez reklam, bez śledzenia.
+Samochody, wpisy i zdjęcia są zapisywane na Twoim telefonie. Nie musisz zakładać konta. Ceny paliwa z odczytanych paragonów i dystrybutorów udostępniasz anonimowo i tylko za zgodą. Mapy, trasy i wyszukiwanie stacji korzystają z usług internetowych – szczegóły w polityce prywatności.
 ```
 
 ---
@@ -109,7 +109,7 @@ Tankvia is a simple, clear logbook for your car. Record fill-ups, see your real 
 • Backup and CSV export (Excel)
 
 🔒 PRIVACY
-Your data is stored only on your phone. No accounts, no ads, no tracking.
+Your cars, entries and photos are stored on your phone. No account needed. Fuel prices from scanned receipts and pumps are shared anonymously and only if you agree. Maps, routes and station search use online services – see the privacy policy.
 ```
 
 ---
@@ -130,18 +130,30 @@ Your data is stored only on your phone. No accounts, no ads, no tracking.
 
 **Kategoria:** Auto i pojazdy (Auto & Vehicles). **Tagi:** np. „Spalanie”, „Koszty samochodu”.
 
-**Reklamy:** Nie, aplikacja nie zawiera reklam.
+**Reklamy:** Nie – dopóki w aplikacji nie ma reklam. Zmień na „Tak” razem z pierwszą wersją, która je zawiera.
 
 **Dostęp do aplikacji:** Wszystkie funkcje są dostępne bez logowania.
 
 **Grupa docelowa:** 18+ (aplikacja dla kierowców). Nie jest skierowana do dzieci.
 
-**Klasyfikacja treści (kwestionariusz IARC):** kategoria „Narzędzia / Użyteczność”. Na wszystkie pytania o przemoc, seks, wulgaryzmy, hazard, substancje itp. – „Nie”. Użytkownicy nie komunikują się ze sobą i nie udostępniają treści.
+**Klasyfikacja treści (kwestionariusz IARC):** kategoria „Narzędzia / Użyteczność”. Na wszystkie pytania o przemoc, seks, wulgaryzmy, hazard, substancje itp. – „Nie”. Użytkownicy nie rozmawiają ze sobą i nie pokazują innym swojej lokalizacji. Mogą jednak anonimowo udostępniać ceny paliw z nazwą i położeniem stacji, więc na pytanie o udostępnianie treści użytkowników odpowiedz zgodnie z tym opisem.
 
 **Bezpieczeństwo danych (Data safety):**
-- *Czy aplikacja zbiera lub udostępnia dane użytkownika?* → **Nie.** Dane wpisane w aplikacji pozostają na urządzeniu i nie są wysyłane do dewelopera.
-- Uwaga: lokalizacja jest wysyłana jednorazowo do OpenStreetMap tylko po naciśnięciu „Stacje w pobliżu”, wyłącznie by wyszukać stacje, i nie jest zapisywana. Google traktuje przetwarzanie „efemeryczne” na żądanie użytkownika łagodniej, ale **ostrożniej jest zadeklarować**: *Lokalizacja → Przybliżona i dokładna lokalizacja → Zbierane: tak, Udostępniane: nie, Przetwarzane efemerycznie: tak, Wymagane: nie (opcjonalne), Cel: Funkcje aplikacji*.
-- *Czy dane są szyfrowane podczas przesyłania?* → Tak (HTTPS).
-- *Czy użytkownik może poprosić o usunięcie danych?* → Dane są tylko na urządzeniu; użytkownik usuwa je sam w aplikacji lub odinstalowując ją.
+Ostrożna propozycja dla wersji 2.2 i nowszych (sprawdzone 1.12.2026; przed wysłaniem porównaj z pytaniami w konsoli – za odpowiedzi odpowiada deweloper).
+- *Czy aplikacja zbiera lub udostępnia dane użytkownika?* → **Tak.** Dla Google „zbieranie” to każde wysłanie danych poza telefon, także do usług zewnętrznych i przez biblioteki.
+
+| Dane w formularzu | Skąd | Zbierane | Udostępniane | Efemeryczne | Opcjonalne | Cel |
+|---|---|---|---|---|---|---|
+| Lokalizacja dokładna i przybliżona | Stacje w pobliżu, „Gdzie tankować?”, „Moja lokalizacja” (zaokrąglenie do 100 m to nadal lokalizacja dokładna: obszar poniżej 3 km²) | tak | tak | nie | tak | Funkcje aplikacji |
+| Historia wyszukiwania w aplikacji | Wpisany początek i cel podróży (Nominatim) | tak | tak | nie | tak | Funkcje aplikacji |
+| Inne treści użytkowników | Ceny za zgodą (Supabase); nazwy stacji do wyszukania na mapie (Nominatim) | tak | tak | nie | tak | Funkcje aplikacji |
+| Identyfikatory urządzenia lub inne | ML Kit (odczyt zdjęć) | tak | nie | nie | tak | Analityka |
+| Informacje o aplikacji i jej działaniu: diagnostyka | ML Kit: wydajność, kody błędów | tak | nie | nie | tak | Analityka |
+| Aktywność w aplikacji: interakcje | ML Kit: zdarzenia i użycie funkcji | tak | nie | nie | tak | Analityka |
+
+- Wiersze ML Kit to ostrożne przypisanie: Google nie podaje gotowych odpowiedzi i nie wymienia osobno naszej biblioteki. „Opcjonalne” zaznacz tylko, jeśli ML Kit nie wysyła nic bez użycia odczytu (strony Google tego nie rozstrzygają) – w razie wątpliwości wybierz „wymagane”. Zdjęcia i odczytany tekst nie trafiają do Google.
+- *Czy dane są szyfrowane podczas przesyłania?* → Tak (wszystkie usługi używają HTTPS).
+- *Czy użytkownik może poprosić o usunięcie danych?* → Nie: nie ma takiej procedury, a anonimowych cen nie da się powiązać z osobą. Dane w telefonie użytkownik usuwa sam.
+- Przed włączeniem reklam formularz trzeba uzupełnić o dane zbierane przez bibliotekę reklamową.
 
 **Aplikacje dotyczące finansów / zdrowia / rządowe:** Nie dotyczy.

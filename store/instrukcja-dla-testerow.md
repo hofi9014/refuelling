@@ -37,5 +37,5 @@ NAJCZĘSTSZE PROBLEMY
 • Brak telefonu z Androidem – na iPhonie niestety nie da się testować.
 • Aktualizacje przychodzą same przez Sklep Play – nie trzeba nic robić.
 
-Aplikacja jest bezpłatna, bez reklam i bez zakładania konta. Twoje dane zostają na Twoim telefonie.
+Aplikacja jest bezpłatna i nie wymaga konta. Auta, wpisy i zdjęcia są zapisywane na Twoim telefonie.
 Dziękuję! 🙂
