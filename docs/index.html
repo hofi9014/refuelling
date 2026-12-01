@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- only our own files and the OpenStreetMap services from the privacy policy; heic2any needs eval and blob workers -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://nominatim.openstreetmap.org https://overpass-api.de https://router.project-osrm.org https://mkmqeuievlorbfvtxgwp.supabase.co; font-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://api.maptiler.com https://tiles.stadiamaps.com https://maps.geoapify.com; connect-src 'self' https://hofi9014.github.io https://nominatim.openstreetmap.org https://overpass-api.de https://router.project-osrm.org https://mkmqeuievlorbfvtxgwp.supabase.co; font-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14233A">
 <title>Tankvia</title>
@@ -767,19 +767,68 @@ function getPosition(){
  const read=opt=>isNative?Cap("Geolocation").getCurrentPosition(opt):new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,opt));
  return read({enableHighAccuracy:false,timeout:5000,maximumAge:600000}).catch(()=>read({enableHighAccuracy:true,timeout:15000,maximumAge:600000}));
 }
+/* Map services. Their addresses come from services.json on the website, so a provider can be changed (or switched off with "")
+   without an app update – OpenStreetMap's rules ask for that. Only known hosts are accepted (the same list as in the CSP);
+   the last good copy is kept, and the built-in addresses are used until one arrives. */
+const SVC_HOSTS={geocoder:["nominatim.openstreetmap.org","mkmqeuievlorbfvtxgwp.supabase.co"],stations:["overpass-api.de","mkmqeuievlorbfvtxgwp.supabase.co"],router:["router.project-osrm.org","mkmqeuievlorbfvtxgwp.supabase.co"],tiles:["tile.openstreetmap.org","api.maptiler.com","tiles.stadiamaps.com","maps.geoapify.com"]};
+const SVC_DEF={geocoder:"https://nominatim.openstreetmap.org/search",stations:"https://overpass-api.de/api/interpreter",router:"https://router.project-osrm.org/route/v1/driving/",tiles:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",tilesCredit:""};
+function cleanServices(d){
+ const out={...SVC_DEF};
+ for(const k in SVC_HOSTS){const v=d?.[k];if(v==="")out[k]="";else if(typeof v==="string")try{const x=new URL(v);if(x.protocol==="https:"&&SVC_HOSTS[k].includes(x.host))out[k]=v}catch{}}
+ if(typeof d?.tilesCredit==="string")out.tilesCredit=d.tilesCredit.slice(0,100);
+ return out;
+}
+let svcReq=null,svcAt=0;
+function services(){ // asked at most once an hour, and only when a map feature is used
+ if(!svcReq||Date.now()-svcAt>36e5){svcAt=Date.now();svcReq=(async()=>{
+  try{const r=await fetch(isNative?"https://hofi9014.github.io/refuelling/services.json":"services.json",{cache:"no-cache",signal:AbortSignal.timeout(4000)});
+   if(!r.ok)throw new Error("services "+r.status);
+   const d=cleanServices(await r.json());try{localStorage.setItem("services",JSON.stringify(d))}catch{}return d}
+  catch(e){console.warn(e);svcAt=Date.now()-33e5; // try again in 5 minutes
+   try{return cleanServices(JSON.parse(localStorage.getItem("services")))}catch{return SVC_DEF}}
+ })()}
+ return svcReq;
+}
+/* Every request to a map service goes through here: one at a time per service, at least 1.1 s apart (the limit is 1 per second),
+   and after "too many requests", "forbidden" or "unavailable" the service is left alone for a minute. */
+const lanes={};
+function polite(name,makeUrl,opt={},ms=8000){
+ const l=lanes[name]||(lanes[name]={chain:Promise.resolve(),last:0,until:0});
+ const run=l.chain.then(async()=>{
+  const base=(await services())[name];if(!base||Date.now()<l.until)throw new Error("service off: "+name);
+  const wait=l.last+1100-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));
+  l.last=Date.now();
+  const r=await fetch(makeUrl(base),{...opt,signal:AbortSignal.timeout(ms)});
+  if([403,429,503].includes(r.status))l.until=Date.now()+60000;
+  if(!r.ok)throw new Error(name+" "+r.status);
+  return r.json();
+ });
+ l.chain=run.catch(()=>{});
+ return run;
+}
+const geoCache=new Map(); // answers are reused while the app is open; searched places are never written to the phone
+async function geoSearch(params,ms=8000){
+ if(geoCache.has(params))return geoCache.get(params);
+ const rows=await polite("geocoder",b=>b+(b.includes("?")?"&":"?")+params,{},ms);
+ if(!Array.isArray(rows))throw new Error("geocoder");
+ if(geoCache.size>200)geoCache.clear();
+ geoCache.set(params,rows);return rows;
+}
+async function mapTiles(L,map,extra=""){
+ const sv=await services();if(!sv.tiles||map!==tripMap)return; // the map may have been replaced meanwhile
+ L.tileLayer(sv.tiles,{maxZoom:19,attribution:`${sv.tilesCredit?esc(sv.tilesCredit)+" · ":""}© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Fix the map</a>${extra}`}).addTo(map);
+}
 const stationCache={};
 /* Nominatim answers in under a second, Overpass (often overloaded) is the fallback. Both give {name,city,road,lat,lon}. */
 async function nominatimStations(la,lo,am){
  const dy=.027,dx=dy/Math.max(.3,Math.cos(la*Math.PI/180));
- const r=await fetch(`https://nominatim.openstreetmap.org/search?amenity=${am}&format=jsonv2&limit=30&addressdetails=1&bounded=1&accept-language=${S.settings.lang}&viewbox=${(lo-dx).toFixed(3)},${(la+dy).toFixed(3)},${(lo+dx).toFixed(3)},${(la-dy).toFixed(3)}`,{signal:AbortSignal.timeout(6000)});
- if(!r.ok)throw new Error("nominatim");
- return(await r.json()).map(e=>{const ad=e.address||{};return{name:e.name||ad.amenity,city:ad.city||ad.town||ad.village,road:ad.road,lat:+e.lat,lon:+e.lon}});
+ const rows=await geoSearch(`amenity=${am}&format=jsonv2&limit=30&addressdetails=1&bounded=1&accept-language=${S.settings.lang}&viewbox=${(lo-dx).toFixed(3)},${(la+dy).toFixed(3)},${(lo+dx).toFixed(3)},${(la-dy).toFixed(3)}`,6000);
+ return rows.map(e=>{const ad=e.address||{};return{name:e.name||ad.amenity,city:ad.city||ad.town||ad.village,road:ad.road,lat:+e.lat,lon:+e.lon}});
 }
 async function overpassStations(la,lo,am){
  const q=`[out:json][timeout:8];nwr["amenity"="${am}"](around:3000,${la.toFixed(3)},${lo.toFixed(3)});out center 40;`;
- const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q),signal:AbortSignal.timeout(9000)});
- if(!r.ok)throw new Error("overpass");
- return(await r.json()).elements.map(e=>{const tg=e.tags||{};return{name:tg.brand||tg.name||tg.operator,city:tg["addr:city"],road:tg["addr:street"],lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon}});
+ const r=await polite("stations",b=>b,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)},9000);
+ return r.elements.map(e=>{const tg=e.tags||{};return{name:tg.brand||tg.name||tg.operator,city:tg["addr:city"],road:tg["addr:street"],lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon}});
 }
 /* The coordinates leave the phone rounded to about 100 m. The answer is kept for 10 minutes, for the same area of about 1 km. */
 async function fetchStations(la,lo,am){
@@ -791,11 +840,12 @@ async function fetchStations(la,lo,am){
 /* Trip cost: places found by Nominatim, the road route by OSRM, the map from OpenStreetMap tiles (all online only).
    Cost = route distance × average consumption × price; both are prefilled from the car's records and can be changed. */
 let tripMap=null,tripHere=null;
-const loadCss=href=>document.querySelector(`link[href="${href}"]`)||document.head.appendChild(Object.assign(document.createElement("link"),{rel:"stylesheet",href}));
+const cssReady={};
+const loadCss=href=>cssReady[href]||(cssReady[href]=new Promise(res=>{ // wait for it: the map measures its labels while drawing
+ const l=Object.assign(document.createElement("link"),{rel:"stylesheet",href});
+ l.onload=res;l.onerror=()=>{delete cssReady[href];l.remove();res()};document.head.appendChild(l)}));
 async function geocode(q){
- const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=1&accept-language=${S.settings.lang}`,{signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw new Error("route");
- const[hit]=await r.json();if(!hit)throw new Error("notfound:"+q);
+ const[hit]=await geoSearch(`q=${encodeURIComponent(q)}&format=jsonv2&limit=1&accept-language=${S.settings.lang}`);if(!hit)throw new Error("notfound:"+q);
  return{lat:+hit.lat,lon:+hit.lon,name:hit.display_name.split(",").slice(0,2).join(",")};
 }
 /* Shared prices. With the user's consent, a price read from a receipt or a pump photo goes to a common database:
@@ -808,18 +858,30 @@ async function sbRpc(fn,args){
  const r=await fetch(`${SB.url}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(args),signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw new Error("sb "+r.status);return r.json();
 }
-// a station's position only from a real fuel station on OpenStreetMap, never a town's centre
-async function geocodeFuel(q){
- const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=5`,{signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw new Error("geo");
- const hit=(await r.json()).find(h=>h.category==="amenity"&&h.type==="fuel");
- return hit?{lat:+(+hit.lat).toFixed(5),lon:+(+hit.lon).toFixed(5)}:null;
+/* A station's exact position (ok:1), or null. Only a real fuel station on OpenStreetMap counts, and only when the name points to
+   one place: "Orlen" alone matches stations all over the country, and a price must never land on the wrong one. */
+const streetKey=x=>String(x||"").toLowerCase().replace(/(^|\s)(ulica|aleja|aleje|plac|osiedle|ul|al|pl|os)\.?(?=\s)/g," ").replace(/\s+\d+\p{L}?(\/\d+\p{L}?)?\s*$/u,"").replace(/\s+/g," ").trim();
+async function geocodeFuel(name){
+ const q=name.replace(/\s+-\s+/g," ").replace(/(^|[\s,])(ul|al|pl|os)\.\s*/gi,"$1");
+ let hits=(await geoSearch(`q=${encodeURIComponent(q)}&format=jsonv2&limit=5&addressdetails=1`)).filter(h=>h.category==="amenity"&&h.type==="fuel");
+ // "Town, street - Name": the station must be on that street (a district can have the same name as a street)
+ const where=name.includes(" - ")?name.split(" - ")[0].split(","):[],street=where.length>1?streetKey(where.at(-1)):"";
+ if(street)hits=hits.filter(h=>{const r=streetKey(h.address?.road);return r&&(r===street||r.endsWith(" "+street)||street.endsWith(" "+r))});
+ const at=hits.map(h=>({lat:+(+h.lat).toFixed(5),lon:+(+h.lon).toFixed(5)}));
+ return at.length&&at.every(h=>geoDist(h.lat,h.lon,at[0].lat,at[0].lon)<300)?{...at[0],ok:1}:null;
 }
-let formScan=null,flushing=false,commRows=[],commAt=null;
-function queueShare(f){
+// a position for the map: exact if possible, else the street or town from "Town, street - Name" (ok:0: shown, never used for shared prices)
+async function placeOnMap(name){
+ const exact=await geocodeFuel(name);if(exact)return exact;
+ if(!name.includes(" - "))return null;
+ try{const p=await geocode(name.split(" - ")[0]);return{lat:+p.lat.toFixed(5),lon:+p.lon.toFixed(5),ok:0}}
+ catch(e){if(String(e.message).startsWith("notfound:"))return null;throw e}
+}
+let formScan=null,formPick=null,flushing=false,commRows=[],commAt=null;
+function queueShare(f,pick){
  if(S.demo||S.settings.share!=="on"||!f.scan||!f.place||!(+f.price)||!GRADES.includes(f.grade)||f.grade==="other")return;
  S.outbox=(S.outbox||[]).filter(x=>x.id!==f.id).slice(-49);
- S.outbox.push({id:f.id,place:f.place.trim().slice(0,200),grade:f.grade,price:+perLitre(+f.price).toFixed(3),currency:cur(),day:f.date,source:f.scan});
+ S.outbox.push({id:f.id,place:f.place.trim().slice(0,200),grade:f.grade,price:+perLitre(+f.price).toFixed(3),currency:cur(),day:f.date,source:f.scan,...(pick&&{lat:pick.lat,lon:pick.lon})});
 }
 async function flushOutbox(){
  if(flushing||S.demo||!S.outbox?.length||!navigator.onLine)return;
@@ -827,8 +889,8 @@ async function flushOutbox(){
  flushing=true;
  try{for(const x of[...S.outbox]){
   try{
-   const k=placeKey(x.place);let pos=S.places?.[k];
-   if(!pos){pos=await geocodeFuel(x.place.replace(/\s+-\s+/g," "));if(pos){S.places=S.places||{};S.places[k]=pos}await new Promise(r=>setTimeout(r,1100))}
+   const k=placeKey(x.place);let pos=isFinite(x.lat)&&isFinite(x.lon)?x:S.places?.[k]; // picked from "Nearby" for this very fill-up, or a checked one
+   if(pos!==x&&!pos?.ok){pos=await geocodeFuel(x.place);if(pos){S.places=S.places||{};S.places[k]=pos}}
    if(pos)await sbRpc("report_price",{p_lat:pos.lat,p_lon:pos.lon,p_name:x.place,p_grade:x.grade,p_price:x.price,p_currency:x.currency,p_day:x.day,p_source:x.source});
    S.outbox=S.outbox.filter(y=>y!==x); // sent, refused by the checks, or the station can't be placed: done either way
   }catch(e){console.warn(e);x.tries=(x.tries||0)+1;if(x.tries>=5)S.outbox=S.outbox.filter(y=>y!==x)} // offline or the server is down: try again later
@@ -861,7 +923,7 @@ function stationPrices(grade){
  // other drivers' prices: a newer one replaces the user's own at the same station (within 150 m)
  if(cur()===commAt?.key.split(",")[2])for(const c of commRows){
   if(c.grade!==grade||!(+c.price))continue;
-  const price=+perUnit(+c.price).toFixed(3),pos={lat:+c.lat,lon:+c.lon},m=out.find(s=>s.pos&&geoDist(s.pos.lat,s.pos.lon,pos.lat,pos.lon)<150);
+  const price=+perUnit(+c.price).toFixed(3),pos={lat:+c.lat,lon:+c.lon},m=out.find(s=>s.pos?.ok&&geoDist(s.pos.lat,s.pos.lon,pos.lat,pos.lon)<150);
   if(m){if(c.day>m.date){m.prev=m.price;m.price=price;m.date=c.day;m.comm=+c.reports||1}}
   else out.push({key:"c:"+c.station_key,name:String(c.station_name||""),list:[],price,date:c.day,prev:null,pos,dist:dist(pos),comm:+c.reports||1});
  }
@@ -880,8 +942,10 @@ function whereCard(){
 }
 function whereForm(){
  const V=veh(),u=U();
- const d=$("#dlg");if(d.open)d.close();d.className="trip";whereOpen=null;
+ const d=$("#dlg");if(d.open)d.close();d.className="trip";whereOpen=null;let root=null,busy=false;
+ const alive=()=>d.open&&root?.isConnected; // closed, or another form took the window over: leave it alone
  const draw=()=>{
+  if(root&&!alive())return;
   const grades=priceGrades();if(!grades.includes(whereGrade))whereGrade=grades[0]||defGrade(V);
   const st=stationPrices(whereGrade),cheap=st.reduce((m,s)=>Math.min(m,s.price),Infinity),tank=+V.tank||0;
   d.innerHTML=`<form id="frm"><h2>${ic("pin")}${t("whereFuel")}</h2><p class="muted" style="margin:0 0 10px;font-size:13.5px">${t("whereHint")}</p>
@@ -894,45 +958,60 @@ function whereForm(){
     <div class="r" style="text-align:right"><div class="rv" style="font-size:22px;justify-content:flex-end">${trendArrow(s.price,s.prev,true)}${money(s.price)}</div><div class="s">/${u.v}${diff<=0.0005?` · <span class="badge">${t("sortCheap")}</span>`:""}</div></div></div>`}).join("")||emptyBox("pin",t("noPrices"))}</div>
   <div id="tr_map" hidden></div>
   <div class="row" style="margin-top:12px"><button type="button" id="wh_map">${ic("pin")}${t("showMap")}</button><span class="sp"></span><button type="button" id="fcancel">${t("cancel")}</button></div></form>`;
+  root=$("#frm");$("#wh_map").disabled=busy;
   d.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{whereGrade=b.dataset.g;draw()});
   d.querySelectorAll("[data-sort]").forEach(b=>b.onclick=async()=>{whereSort=b.dataset.sort;if(whereSort==="near"&&!whereHere)await locate();draw()});
   d.querySelectorAll(".where-item").forEach(el=>el.onclick=()=>{whereOpen=whereOpen===el.dataset.k?null:el.dataset.k;draw()});
   $("#fcancel").onclick=()=>d.close();
   $("#wh_map").onclick=showMap;
  };
- const msg=h=>{const m=$("#wh_msg");if(m)m.innerHTML=h};
+ const msg=h=>{if(alive())root.querySelector("#wh_msg").innerHTML=h};
  const locate=async()=>{msg(`<p class="muted">${t("locating")}</p>`);try{const p=await getPosition();whereHere={lat:p.coords.latitude,lon:p.coords.longitude};await loadComm()}catch{msg(`<div class="warnbox">${t("gpsError")}</div>`)}};
  const showMap=async()=>{
   if(!navigator.onLine)return msg(`<div class="warnbox">${t("tripOffline")}</div>`);
-  $("#wh_map").disabled=true;if(!whereHere)await locate();msg(`<p class="muted">${t("searchingStations")}</p>`);
-  // stations without a known position: look them up by name, one per second (Nominatim's limit), at most 12 at a time
-  const missing=stationPrices(whereGrade).filter(s=>!s.pos).slice(0,12);
-  for(const s of missing){
-   try{const q=s.name.replace(/\s+-\s+/g," ");const p=await geocode(q).catch(()=>s.name.includes(" - ")?geocode(s.name.split(" - ")[0]):null);
-    if(p){S.places=S.places||{};S.places[s.key]={lat:+p.lat.toFixed(5),lon:+p.lon.toFixed(5)}}}catch{}
-   await new Promise(r=>setTimeout(r,1100));
+  if(busy)return;busy=true;$("#wh_map").disabled=true;
+  try{await findAndShow()}catch(e){console.warn(e);msg(`<div class="warnbox">${t("stationsError")}</div>`)}
+  finally{busy=false;if(alive())$("#wh_map").disabled=false}
+ };
+ const findAndShow=async()=>{
+  if(!whereHere)await locate();if(!alive())return;
+  msg(`<p class="muted">${t("searchingStations")}</p>`);
+  // own stations not checked yet, at most 12 at a time; positions from older versions are checked again (a bare name could point anywhere)
+  const now=Date.now(),miss=S.placesMiss=S.placesMiss||{};let failed=0;
+  const todo=stationPrices(whereGrade).filter(x=>x.list.length&&S.places?.[x.key]?.ok==null&&!(now-miss[x.key]<30*864e5)).slice(0,12);
+  for(const x of todo){
+   if(!alive())break;
+   try{const p=await placeOnMap(x.name),old=S.places?.[x.key];S.places=S.places||{};
+    if(p?.ok)S.places[x.key]=p;
+    else if(old&&x.name.includes(" - "))old.ok=0; // it has an address: near enough for the map
+    else if(p)S.places[x.key]=p;
+    else{delete S.places[x.key];miss[x.key]=now} // not found: ask again in a month
+   }catch(e){console.warn(e);if(++failed>1)break} // no connection, or the service is off
   }
-  if(missing.length)save();
-  draw();await drawWhereMap();
+  if(todo.length)save();
+  if(!alive())return;
+  draw();await drawWhereMap(root);
+  if(failed)msg(`<div class="warnbox">${t("stationsError")}</div>`);
  };
  draw();d.showModal();
  // other drivers' prices around: needs the position (asked once per session) and the internet
- if(navigator.onLine&&!S.demo)(async()=>{const had=commAt;if(!whereHere)await locate();else await loadComm();if(d.open&&$("#wh_map")&&(commAt!==had||whereHere))draw()})();
+ if(navigator.onLine&&!S.demo)(async()=>{const had=commAt;if(!whereHere)await locate();else await loadComm();if(!alive()||busy)return;if(!root.querySelector("#tr_map").hidden)msg("");else if(commAt!==had||whereHere)draw()})();
 }
-async function drawWhereMap(){
+async function drawWhereMap(root){
  const st=stationPrices(whereGrade).filter(s=>s.pos);if(!st.length&&!whereHere)return;
- loadCss("vendor/leaflet/leaflet.css");const L=await loadScript("vendor/leaflet/leaflet.js","L");
- const box=$("#tr_map");box.hidden=false;box.style.zoom=1/(+document.documentElement.style.zoom||1);
+ await loadCss("vendor/leaflet/leaflet.css");const L=await loadScript("vendor/leaflet/leaflet.js","L");
+ if(!root.isConnected)return;
+ const box=root.querySelector("#tr_map");box.hidden=false;box.style.zoom=1/(+document.documentElement.style.zoom||1);
  if(tripMap)tripMap.remove();
  tripMap=L.map(box);
- L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(tripMap);
+ mapTiles(L,tripMap);
  const css=getComputedStyle(document.documentElement),acc=css.getPropertyValue("--accent").trim(),ink=css.getPropertyValue("--ink").trim(),cheap=Math.min(...st.map(s=>s.price));
  const pts=[];
  for(const s of st){const ll=[s.pos.lat,s.pos.lon];pts.push(ll);
   L.circleMarker(ll,{radius:s.price<=cheap+0.0005?9:7,color:ink,weight:2,fillColor:s.price<=cheap+0.0005?acc:"#fff",fillOpacity:1}).addTo(tripMap)
    .bindTooltip(`${num(s.price,2)}`,{permanent:true,direction:"top",offset:[0,-6]}).bindPopup(`${esc(s.name)}<br><b>${money(s.price)}</b> · ${fdate(s.date)}`)}
  if(whereHere){const ll=[whereHere.lat,whereHere.lon];pts.push(ll);L.circleMarker(ll,{radius:6,color:"#fff",weight:2,fillColor:"#2C6FB7",fillOpacity:1}).addTo(tripMap)}
- if(pts.length>1)tripMap.fitBounds(pts,{padding:[30,30],maxZoom:15});else tripMap.setView(pts[0],14);
+ if(pts.length>1)tripMap.fitBounds(pts,{paddingTopLeft:[30,48],paddingBottomRight:[30,24],maxZoom:15});else tripMap.setView(pts[0],14);
  box.scrollIntoView({block:"start",behavior:"smooth"});
 }
 function tripForm(){
@@ -949,10 +1028,10 @@ function tripForm(){
   <label class="field" style="margin-top:10px"><span>${t("people")}</span><input id="tr_people" type="number" min="1" step="1" inputmode="numeric" value="1"></label>
   <div id="tr_msg"></div><div id="tr_map" hidden></div><div id="tr_out"></div>
   <div class="row" style="margin-top:12px"><span class="sp"></span><button type="button" id="fcancel">${t("cancel")}</button><button class="primary" id="tr_go">${ic("road")}${t("calcRoute")}</button></div></form>`;
- const msg=h=>$("#tr_msg").innerHTML=h;
+ const form=$("#frm"),alive=()=>d.open&&form.isConnected,msg=h=>{if(alive())form.querySelector("#tr_msg").innerHTML=h};
  $("#fcancel").onclick=()=>d.close();
  $("#tr_here").onclick=async()=>{msg(`<p class="muted">${t("locating")}</p>`);
-  try{const p=await getPosition();tripHere={lat:p.coords.latitude,lon:p.coords.longitude,name:t("myLocation")};$("#tr_from").value=t("myLocation");msg("")}
+  try{const p=await getPosition();if(!alive())return;tripHere={lat:p.coords.latitude,lon:p.coords.longitude,name:t("myLocation")};$("#tr_from").value=t("myLocation");msg("")}
   catch{msg(`<div class="warnbox">${t("gpsError")}</div>`)}};
  $("#tr_from").oninput=()=>{tripHere=null};
  $("#frm").onsubmit=async e=>{
@@ -961,10 +1040,10 @@ function tripForm(){
   const go=$("#tr_go");go.disabled=true;msg(`<p class="muted">${t("calculating")}</p>`);
   try{
    const a=tripHere||await geocode($("#tr_from").value.trim());
-   if(!tripHere)await new Promise(r=>setTimeout(r,1100)); // Nominatim allows one request per second
    const b=await geocode($("#tr_to").value.trim());
-   const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`,{signal:AbortSignal.timeout(12000)});
-   const route=r.ok&&(await r.json()).routes?.[0];if(!route)throw new Error("route");
+   const r=await polite("router",base=>`${base}${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`,{},12000);
+   if(!alive())return;
+   const route=r.routes?.[0];if(!route)throw new Error("route");
    const k=$("#tr_back").checked?2:1,dist=route.distance/(u.d==="mi"?1609.344:1000)*k,mins=Math.round(route.duration/60)*k;
    const used=rows.map((_,i)=>u.used(parseNum($("#tr_cons"+i).value),dist)),cost=sum(rows.map((_,i)=>used[i]*parseNum($("#tr_price"+i).value)),x=>x),people=Math.max(1,Math.round(parseNum($("#tr_people").value)||1));
    msg("");
@@ -972,21 +1051,22 @@ function tripForm(){
     ${ro(t("tripDistance"),num(dist,0),u.d)}${ro(t("driveTime"),`${Math.floor(mins/60)}:${pad(mins%60)}`,"h")}
     ${rows.map(({label,ev},i)=>ro(t(ev?"energyNeeded":"fuelNeeded")+(label?" · "+label:""),num(used[i],1),ev?"kWh":u.v)).join("")}${ro(t("trip"),money(cost))}
     ${people>1?ro(t("perPerson"),money(cost/people)):""}</div>`;
-   await drawTripMap(route.geometry.coordinates.map(([x,y])=>[y,x]),a,b);
+   await drawTripMap(route.geometry.coordinates.map(([x,y])=>[y,x]),a,b,form);if(!alive())return;
    $("#tr_map").scrollIntoView({block:"start",behavior:S.demo?"instant":"smooth"}); // on a phone the result is below the form
   }catch(err){msg(`<div class="warnbox">${String(err.message).startsWith("notfound:")?esc(t("tripNotFound").replace("{q}",err.message.slice(9))):t("routeError")}</div>`)}
   finally{go.disabled=false}
  };
  d.showModal();
 }
-async function drawTripMap(line,a,b){
- loadCss("vendor/leaflet/leaflet.css");const L=await loadScript("vendor/leaflet/leaflet.js","L");
- const box=$("#tr_map");box.hidden=false;
+async function drawTripMap(line,a,b,form){
+ await loadCss("vendor/leaflet/leaflet.css");const L=await loadScript("vendor/leaflet/leaflet.js","L");
+ if(!form.isConnected)return;
+ const box=form.querySelector("#tr_map");box.hidden=false;
  // Leaflet reads pointer positions in real pixels, so the map undoes the app-wide CSS zoom (UI scale and magnifier)
  box.style.zoom=1/(+document.documentElement.style.zoom||1);
  if(tripMap)tripMap.remove();
  tripMap=L.map(box,{attributionControl:true});
- L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · OSRM'}).addTo(tripMap);
+ mapTiles(L,tripMap,' · <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>');
  const css=getComputedStyle(document.documentElement),acc=css.getPropertyValue("--accent").trim(),ink=css.getPropertyValue("--ink").trim();
  const path=L.polyline(line,{color:acc,weight:5,opacity:.9}).addTo(tripMap);
  for(const p of[a,b])L.circleMarker([p.lat,p.lon],{radius:7,color:ink,weight:3,fillColor:acc,fillOpacity:1}).addTo(tripMap);
@@ -1004,11 +1084,13 @@ function bindNearby(kind){
   try{found=await fetchStations(la,lo,am)}
   catch{box.innerHTML=`<div class="warnbox">${t("stationsError")}</div>`;return}
   const st=found.map(e=>{const where=[e.city,e.road].filter(Boolean).join(", ");
-   return{label:[where,e.name].filter(Boolean).join(" - ")||t(kind==="charge"?"charging":"fillUp"),d:geoDist(la,lo,e.lat,e.lon),lat:e.lat,lon:e.lon}}).filter(s=>s.d<=3500).sort((a,b)=>a.d-b.d).slice(0,8);
+   return{road:!!e.road,label:[where,e.name].filter(Boolean).join(" - ")||t(kind==="charge"?"charging":"fillUp"),d:geoDist(la,lo,e.lat,e.lon),lat:e.lat,lon:e.lon}}).filter(s=>s.d<=3500).sort((a,b)=>a.d-b.d).slice(0,8);
   if(!st.length){box.innerHTML=`<span class="muted">${t("noStations")}</span>`;return}
-  box.innerHTML=st.map((s,i)=>`<button type="button" data-i="${i}"><span>${esc(s.label)}</span><span class="muted">${s.d<1000?Math.round(s.d)+" m":num(s.d/1000,1)+" km"}</span></button>`).join("")+`<small class="muted">© OpenStreetMap</small>`;
+  box.innerHTML=st.map((s,i)=>`<button type="button" data-i="${i}"><span>${esc(s.label)}</span><span class="muted">${s.d<1000?Math.round(s.d)+" m":num(s.d/1000,1)+" km"}</span></button>`).join("")+`<small class="muted">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></small>`;
   box.querySelectorAll("button").forEach(b=>b.onclick=()=>{const s=st[b.dataset.i];$("#f_place").value=s.label;box.innerHTML="";
-   if(isFinite(s.lat)&&isFinite(s.lon)){S.places=S.places||{};S.places[placeKey(s.label)]={lat:+s.lat.toFixed(5),lon:+s.lon.toFixed(5)}}}); // for the "Where to fill up?" map
+   if(isFinite(s.lat)&&isFinite(s.lon)){const pos={lat:+s.lat.toFixed(5),lon:+s.lon.toFixed(5)};
+    S.places=S.places||{};S.places[placeKey(s.label)]={...pos,ok:s.road?1:0}; // a label without a street may fit several stations
+    if(kind!=="charge")formPick={label:s.label,...pos}}}); // for the "Where to fill up?" map
  };
 }
 /* Distance driven since the previous entry of the same kind (fill-up → fill-up, charge → charge). */
@@ -1155,7 +1237,7 @@ function bindPumpScan(V,prev){
  };
 }
 function fuelForm(f){
- formScan=null;const V=veh(),u=U(),prev=mine(S.fuel).filter(x=>x!==f).sort((a,b)=>b.odo-a.odo)[0];
+ formScan=formPick=null;const V=veh(),u=U(),prev=mine(S.fuel).filter(x=>x!==f).sort((a,b)=>b.odo-a.odo)[0];
  openForm(t(f?"editFuel":"addFuel"),[
   ...(isNative?[{type:"html",html:`<div class="grid2"><button type="button" class="primary" id="f_scan" style="justify-content:center">${ic("camera")}${t("scanPump")}</button><button type="button" class="primary" id="f_scanr" style="justify-content:center">${ic("receipt")}${t("scanReceipt")}</button></div><input type="file" id="f_scanfile" accept="image/*" capture="environment" hidden><div id="f_scanmsg"></div>`}]:[]),
   [{k:"date",label:t("date"),type:"date",req:true},{k:"time",label:t("time"),type:"time"}],
@@ -1172,7 +1254,7 @@ function fuelForm(f){
  o=>{let x=f;if(f)Object.assign(f,o);else S.fuel.push(x={id:uid(),vid:S.active,...o});
   const scan=formScan;formScan=null;if(!scan)return;
   x.scan=scan;if(!S.settings.share&&!S.demo)S.settings.share=confirm(t("shareAsk"))?"on":"off"; // asked once, changeable in Settings
-  queueShare(x);setTimeout(flushOutbox,800)},
+  queueShare(x,formPick&&placeKey(formPick.label)===placeKey(x.place||"")?formPick:null);setTimeout(flushOutbox,800)},
  f&&(()=>{S.fuel=S.fuel.filter(x=>x!==f)}),
  ()=>{
   const upd=()=>{const q=parseNum($("#f_qty").value);
@@ -1612,7 +1694,7 @@ function cleanState(d){
  for(const l of["fuel","charges","services","reminders"])out[l]=(Array.isArray(d[l])?d[l]:[]).map(rec).filter(x=>x&&vids.has(x.vid));
  out.active=vids.has(d.active)?d.active:out.vehicles[0]?.id||null;
  if(typeof d.lastBackup==="string"&&DATE.test(d.lastBackup))out.lastBackup=d.lastBackup;
- if(d.places&&typeof d.places==="object"){out.places={};for(const[k,v]of Object.entries(d.places).slice(0,1000))if(k.length<=300&&isFinite(+v?.lat)&&isFinite(+v?.lon)&&Math.abs(+v.lat)<=90&&Math.abs(+v.lon)<=180)out.places[k]={lat:+v.lat,lon:+v.lon}}
+ if(d.places&&typeof d.places==="object"){out.places={};for(const[k,v]of Object.entries(d.places).slice(0,1000))if(k.length<=300&&isFinite(+v?.lat)&&isFinite(+v?.lon)&&Math.abs(+v.lat)<=90&&Math.abs(+v.lon)<=180)out.places[k]={lat:+v.lat,lon:+v.lon,...(v.ok===1||v.ok===0?{ok:v.ok}:{})}}
  return out;
 }
 async function importData(e){
@@ -1660,7 +1742,7 @@ function demoState(lang,car){
 }
 
 /* ---------- install & notifications ---------- */
-const APP_VERSION="v31"; // keep in sync with VERSION in sw.js
+const APP_VERSION="v32"; // keep in sync with VERSION in sw.js
 let installEvt=null;
 const isNative=!!window.Capacitor?.isNativePlatform?.(); // running as the Google Play / App Store app
 if(isNative)Cap("App")?.addListener("backButton",()=>{

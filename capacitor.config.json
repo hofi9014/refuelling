@@ -2,6 +2,7 @@
   "appId": "com.hofitech.tankvia",
   "appName": "Tankvia",
   "webDir": "docs",
+  "appendUserAgent": "Tankvia (com.hofitech.tankvia; +https://hofi9014.github.io/refuelling/)",
   "android": {
     "backgroundColor": "#14233A"
   }

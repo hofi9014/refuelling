@@ -1,0 +1,7 @@
+{
+  "geocoder": "https://nominatim.openstreetmap.org/search",
+  "stations": "https://overpass-api.de/api/interpreter",
+  "router": "https://router.project-osrm.org/route/v1/driving/",
+  "tiles": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  "tilesCredit": ""
+}
