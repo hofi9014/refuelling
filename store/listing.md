@@ -6,14 +6,14 @@ Limity Google Play: nazwa 30 znaków, krótki opis 80 znaków, pełny opis 4000 
 
 ## 🇵🇱 Polski (pl-PL) – język domyślny
 
-**Nazwa aplikacji** (23 znaki)
+**Nazwa aplikacji** (30 znaków)
 ```
-Tankvia: koszty auta
+Tankvia: spalanie, koszty auta
 ```
 
-**Krótki opis** (78 znaków)
+**Krótki opis** (76 znaków; bez myślnika – Google ostrzegał przed półpauzą)
 ```
-Tankowania, spalanie, ładowanie EV, serwisy i przypomnienia – wszystko o aucie
+Tankowania, spalanie, ładowanie EV, serwisy i przypomnienia w jednym miejscu
 ```
 
 **Pełny opis**
