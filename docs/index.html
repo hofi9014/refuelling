@@ -65,7 +65,7 @@ document.documentElement.dataset.theme=themePick==="dark"||(themePick!=="light"&
 /* with the magnifier (CSS zoom) on, viewport units are not zoomed but px are, so overlays size themselves with --vw/--vh */
 :root{--vw:calc(100vw / var(--zoom,1));--vh:calc(100vh / var(--zoom,1))}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.45 var(--f-body);padding-bottom:calc(84px + var(--sab));-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.45 var(--f-body);padding-bottom:calc(152px + var(--sab));-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 .i{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
 .i.sm{width:15px;height:15px;vertical-align:-2px}
@@ -269,6 +269,8 @@ input.unsure{border-color:var(--warn);box-shadow:0 0 0 2px var(--warn-soft)}
 .chart text.pv{fill:var(--ink-2);font:600 10.5px var(--f-num);letter-spacing:0;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
 .chart text.pv.last{fill:var(--ink);font-weight:700}
 .chart .bv{fill:var(--ink);font:600 11px var(--f-num)}
+.chart.big text{font-size:17px}
+.chart.big .bv{font-size:16px}
 .chart .area{fill:var(--accent);opacity:.14}
 .chart .trace{stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
 .chart .avgline{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 4}
@@ -430,7 +432,7 @@ overdue:"Po terminie",soon:"Wkrótce",upcoming:"Zaplanowane",completed:"Wykonane
 language:"Język",currency:"Waluta",units:"Jednostki",backup:"Kopia zapasowa",export:"Eksportuj dane (JSON)",exportCsv:"Eksportuj wszystko (CSV)",import:"Importuj dane",importOk:"Dane zaimportowane.",importErr:"Nieprawidłowy plik.",
 consChart:"Spalanie w czasie",econsChart:"Zużycie energii w czasie",needTwoFull:"Potrzebne są co najmniej dwa tankowania do pełna, aby obliczyć spalanie.",needTwoCharges:"Podaj poziom baterii przed i po ładowaniu, aby zobaczyć zużycie po każdym ładowaniu.",
 tankWarn:"Zatankowana ilość jest większa niż pojemność baku",odoWarn:"Stan licznika jest niższy niż w poprzednim wpisie",
-storageInfo:"Dane są zapisywane tylko na tym urządzeniu (w przeglądarce). Rób regularnie kopię zapasową.",edit:"Edytuj",remaining:"pozostało",ago:"temu",days:"dni",nextDue:"Najbliższe terminy",seeAll:"Zobacz wszystkie",shareAsk:"Czy anonimowo udostępniać ceny paliwa z odczytanych paragonów i dystrybutorów? Inni kierowcy zobaczą je w „Gdzie tankować?”. Wysyłana jest tylko stacja, paliwo, cena i data – bez żadnych danych o Tobie. Możesz to zmienić w Ustawieniach.",shareSetting:"Udostępniaj anonimowo ceny paliwa",shareHint:"Ceny z odczytanych paragonów i dystrybutorów trafiają do wspólnej bazy cen – tylko stacja, paliwo, cena i data, bez danych o Tobie.",fromDrivers:"od kierowców",pricesNearby:"Ceny w okolicy",partial:"częściowe",
+storageInfo:"Dane są zapisywane tylko na tym urządzeniu (w przeglądarce). Rób regularnie kopię zapasową.",edit:"Edytuj",remaining:"pozostało",ago:"temu",days:"dni",nextDue:"Najbliższe terminy",seeAll:"Zobacz wszystkie",allCostsNote:"wszystkie koszty",vinHint:"17 znaków. Starsze auto z krótszym numerem? Zostaw puste.",shareAsk:"Czy anonimowo udostępniać ceny paliwa z odczytanych paragonów i dystrybutorów? Inni kierowcy zobaczą je w „Gdzie tankować?”. Wysyłana jest tylko stacja, paliwo, cena i data – bez żadnych danych o Tobie. Możesz to zmienić w Ustawieniach.",shareSetting:"Udostępniaj anonimowo ceny paliwa",shareHint:"Ceny z odczytanych paragonów i dystrybutorów trafiają do wspólnej bazy cen – tylko stacja, paliwo, cena i data, bez danych o Tobie.",fromDrivers:"od kierowców",pricesNearby:"Ceny w okolicy",partial:"częściowe",
 period:"Okres",p12m:"Ostatnie 12 miesięcy",pAll:"Cały okres",monthly:"Koszty miesięcznie",byCategory:"Koszty wg kategorii",stations:"Ceny paliwa na stacjach",chargingByType:"Ładowanie wg rodzaju",
 totalCost:"Łączny koszt",perMonth:"Średnio na miesiąc",perKm:"Koszt na 1",distance:"Przejechano",visits:"Tankowań",station:"Stacja",cheapest:"najtaniej",share:"Udział",
 saleReport:"Raport do sprzedaży auta (PDF)",saleReportHint:"Historia serwisowa auta gotowa do pokazania kupującemu. W oknie drukowania wybierz „Zapisz jako PDF”.",incCosts:"Pokaż koszty serwisów",incStats:"Dołącz statystyki spalania i zużycia",incPhotos:"Dołącz zdjęcia faktur",
@@ -465,7 +467,7 @@ overdue:"Overdue",soon:"Soon",upcoming:"Scheduled",completed:"Completed",markDon
 language:"Language",currency:"Currency",units:"Units",backup:"Backup",export:"Export data (JSON)",exportCsv:"Export everything (CSV)",import:"Import data",importOk:"Data imported.",importErr:"Invalid file.",
 consChart:"Consumption over time",econsChart:"Energy use over time",needTwoFull:"At least two full-tank fill-ups are needed to calculate consumption.",needTwoCharges:"Enter battery level before and after charging to see energy use per charge.",
 tankWarn:"Amount filled is larger than the tank capacity",odoWarn:"Odometer is lower than in the previous entry",
-storageInfo:"Data is stored only on this device (in the browser). Back it up regularly.",edit:"Edit",remaining:"left",ago:"ago",days:"days",nextDue:"Coming up",seeAll:"See all",shareAsk:"Share fuel prices from scanned receipts and pumps anonymously? Other drivers will see them in “Where to fill up?”. Only the station, fuel, price and date are sent – nothing about you. You can change this in Settings.",shareSetting:"Share fuel prices anonymously",shareHint:"Prices from scanned receipts and pumps go to a shared price database – only station, fuel, price and date, nothing about you.",fromDrivers:"from drivers",pricesNearby:"Prices nearby",partial:"partial",
+storageInfo:"Data is stored only on this device (in the browser). Back it up regularly.",edit:"Edit",remaining:"left",ago:"ago",days:"days",nextDue:"Coming up",seeAll:"See all",allCostsNote:"all costs",vinHint:"17 characters. Older car with a shorter number? Leave it empty.",shareAsk:"Share fuel prices from scanned receipts and pumps anonymously? Other drivers will see them in “Where to fill up?”. Only the station, fuel, price and date are sent – nothing about you. You can change this in Settings.",shareSetting:"Share fuel prices anonymously",shareHint:"Prices from scanned receipts and pumps go to a shared price database – only station, fuel, price and date, nothing about you.",fromDrivers:"from drivers",pricesNearby:"Prices nearby",partial:"partial",
 period:"Period",p12m:"Last 12 months",pAll:"All time",monthly:"Monthly costs",byCategory:"Costs by category",stations:"Fuel prices by station",chargingByType:"Charging by type",
 totalCost:"Total cost",perMonth:"Average per month",perKm:"Cost per 1",distance:"Distance driven",visits:"Fill-ups",station:"Station",cheapest:"cheapest",share:"Share",
 saleReport:"Vehicle history report (PDF)",saleReportHint:"Service history ready to show a buyer. In the print window choose “Save as PDF”.",incCosts:"Show service costs",incStats:"Include consumption statistics",incPhotos:"Attach invoice photos",
@@ -699,13 +701,14 @@ function fieldHtml(f,v){
  if(f.type==="textarea")return`<label class="field"><span>${esc(f.label)}</span><textarea id="${id}">${esc(v)}</textarea></label>`;
  if(f.type==="html")return f.html;
  const n=f.type==="number";
- return`<label class="field"><span>${esc(f.label)}${f.req?" *":""}</span><input id="${id}" type="${f.type||"text"}" ${n?`step="any" min="0" inputmode="decimal"`:""} ${f.req?"required":""} value="${v==null?"":esc(v)}" ${f.ph?`placeholder="${esc(f.ph)}"`:""} ${f.list?`list="${f.list}" autocomplete="off"`:""}>${f.hint?`<small>${esc(f.hint)}</small>`:""}</label>`;
+ return`<label class="field"><span>${esc(f.label)}${f.req?" *":""}</span><input id="${id}" type="${f.type||"text"}" ${n&&!f.attrs?`step="any" min="0" inputmode="decimal"`:""} ${f.req?"required":""} ${f.attrs||""} value="${v==null?"":esc(v)}" ${f.ph?`placeholder="${esc(f.ph)}"`:""} ${f.list?`list="${f.list}" autocomplete="off"`:""}>${f.hint?`<small>${esc(f.hint)}</small>`:""}${f.type==="date"?`<small class="dhint" data-for="${id}">${v?esc(fdate(v)):""}</small>`:""}</label>`;
 }
 function openForm(title,fields,vals,onSave,onDelete,onOpen){
  const d=$("#dlg");d.className="";if(d.open)d.close(); // may be coming from the quick-add sheet
  const body=fields.map(f=>Array.isArray(f)?`<div class="grid2">${f.map(x=>fieldHtml(x,vals[x.k])).join("")}</div>`:fieldHtml(f,vals[f.k])).join("");
  d.innerHTML=`<form id="frm"><h2>${esc(title)}</h2>${body}<div class="row">${onDelete?`<button type="button" class="danger" id="fdel">${t("delete")}</button>`:""}<span class="sp"></span><button type="button" id="fcancel">${t("cancel")}</button><button class="primary">${t("save")}</button></div></form>`;
  const flat=fields.flat(),photos={};
+ d.querySelectorAll("small.dhint").forEach(h=>{const inp=$("#"+h.dataset.for),upd=()=>h.textContent=/^\d{4}-\d{2}-\d{2}$/.test(inp.value)?fdate(inp.value):"";["input","change"].forEach(ev=>inp.addEventListener(ev,upd))});
  flat.filter(f=>f.type==="photo").forEach(f=>{
   photos[f.k]=vals[f.k]||null;
   const inp=$("#f_"+f.k),pv=$("#f_"+f.k+"_pv"),rm=$("#f_"+f.k+"_rm");
@@ -740,14 +743,14 @@ function vehicleForm(v){
  const u=U();
  openForm(t(v?"editVehicle":"addVehicle"),[
   {k:"name",label:t("name"),req:true},
-  [{k:"plate",label:t("plate")},{k:"year",label:t("year"),type:"number"}],
-  {k:"vin",label:t("vin")},
+  [{k:"plate",label:t("plate")},{k:"year",label:t("year"),type:"number",attrs:`min="1900" max="${new Date().getFullYear()+1}" step="1" inputmode="numeric"`}],
+  {k:"vin",label:t("vin"),hint:t("vinHint"),attrs:`maxlength="17" pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}" title="${esc(t("vinHint"))}" autocapitalize="characters" spellcheck="false" autocomplete="off"`},
   {k:"fuelType",label:t("fuelType"),type:"select",options:Object.entries(t("fuelTypes"))},
   [{k:"tank",label:`${t("tankCap")} (${u.v})`,type:"number"},{k:"battery",label:t("battery"),type:"number"}],
   [{k:"refCons",label:`${t("refCons")} (${u.cu})`,type:"number"},{k:"refPrice",label:`${t("refPrice")} (${cur()}/${u.v})`,type:"number"}],
   {type:"html",html:`<small class="muted" id="refHint">${t("refHint")}</small>`},
   {k:"photo",label:t("carPhoto"),type:"photo"}
- ],v||{fuelType:"petrol"},o=>{if(v)Object.assign(v,o);else{const n={id:uid(),...o};S.vehicles.push(n);S.active=n.id}},
+ ],v||{fuelType:"petrol"},o=>{if(o.vin)o.vin=o.vin.toUpperCase();if(v)Object.assign(v,o);else{const n={id:uid(),...o};S.vehicles.push(n);S.active=n.id}},
  v&&(()=>{S.vehicles=S.vehicles.filter(x=>x!==v);["fuel","charges","services","reminders"].forEach(k=>S[k]=S[k].filter(x=>x.vid!==v.id));S.active=S.vehicles[0]?.id||null}),
  ()=>{const sel=$("#f_fuelType"),upd=()=>{const ft=sel.value;showField("tank",ft!=="ev");showField("battery",ft==="ev"||ft==="phev");showField("refCons",ft==="ev");showField("refPrice",ft==="ev");$("#refHint").hidden=ft!=="ev"};sel.onchange=upd;upd()});
 }
@@ -1230,7 +1233,7 @@ function bindPumpScan(V,prev){
    const img=await compress(ph,2000,.92),{lines}=await Cap("TextReader").read({image:img.split(",")[1]});
    const hint={price:+prev?.price||null,tank:+V.tank||null},r=mode==="receipt"?readReceipt(lines||[],hint):readPump(lines||[],hint);
    // a receipt also knows when, where and which fuel
-   if(r&&mode==="receipt"){if(r.date)$("#f_date").value=r.date;if(r.time)$("#f_time").value=r.time;if(r.grade&&GRADES.includes(r.grade))$("#f_grade").value=r.grade;if(r.place)$("#f_place").value=r.place}
+   if(r&&mode==="receipt"){if(r.date){$("#f_date").value=r.date;$("#f_date").dispatchEvent(new Event("change"))}if(r.time)$("#f_time").value=r.time;if(r.grade&&GRADES.includes(r.grade))$("#f_grade").value=r.grade;if(r.place)$("#f_place").value=r.place}
    formScan=r?.sure?mode:null;
    if(!r){box.innerHTML=`<div class="warnbox">${t("scanFail")}</div>`;return}
    for(const k of["qty","price","cost"]){const el=$("#f_"+k);el.value=r[k]??"";el.classList.toggle("unsure",!r.sure&&r[k]!=null)}
@@ -1388,14 +1391,14 @@ function monthBars(rows,keys){ // rows: [{m,parts:{key:value}}]; the current (un
  return s+"</svg>";
 }
 function stackedBars(rows){
- const many=rows.length>8,W=640,B=many?96:48,H=200+B,T=10,tot=r=>GROUPS.reduce((a,g)=>a+(r.parts[g]||0),0),max=Math.max(1,...rows.map(tot)),L=Math.min(130,Math.max(58,moneyShort(max).length*7+10)),bw=(W-L-4)/rows.length,y=v=>T+(H-T-B)*(1-v/max);
+ const many=rows.length>8,W=640,B=many?124:56,H=200+B,T=10,tot=r=>GROUPS.reduce((a,g)=>a+(r.parts[g]||0),0),max=Math.max(1,...rows.map(tot)),L=Math.min(150,Math.max(64,moneyShort(max).length*10+12)),bw=(W-L-4)/rows.length,y=v=>T+(H-T-B)*(1-v/max);
  const step=Math.ceil(rows.length/12),present=GROUPS.filter(g=>rows.some(r=>r.parts[g]));
- let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" class="chart">`;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" class="chart big">`;
  [0,.5,1].forEach(f=>{const v=max*f;s+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${moneyShort(v)}</text>`});
  rows.forEach((r,i)=>{let acc=0;const x=L+i*bw+bw*.15,w=Math.max(2,bw*.7);
   GROUPS.forEach(g=>{const v=r.parts[g]||0;if(!v)return;s+=`<rect x="${x}" y="${y(acc+v)}" width="${w}" height="${Math.max(1,y(acc)-y(acc+v))}" fill="var(--c-${g})"><title>${grpLabel(g)}: ${money(v)}</title></rect>`;acc+=v});
-  if(i%step===0){const d=new Date(r.m+"-15T12:00"),lab=new Intl.DateTimeFormat(loc(),{month:"short"}).format(d)+(r.m.endsWith("-01")||i===0?" "+r.m.slice(2,4):"");s+=`<text x="${x+w/2}" y="${H-B+18}" text-anchor="middle">${lab}</text>`}
-  s+=barValue(x+w/2,many?H-B+28:H-8,acc,many);
+  if(i%step===0){const d=new Date(r.m+"-15T12:00"),lab=new Intl.DateTimeFormat(loc(),{month:"short"}).format(d)+(r.m.endsWith("-01")||i===0?" "+r.m.slice(2,4):"");s+=`<text x="${x+w/2}" y="${H-B+22}" text-anchor="middle">${lab}</text>`}
+  s+=barValue(x+w/2,many?H-B+34:H-8,acc,many);
   if(acc)s+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"><title>${new Intl.DateTimeFormat(loc(),{month:"short",year:"numeric"}).format(new Date(r.m+"-15T12:00"))}: ${money(acc)}</title></rect>`});
  return s+`</svg><div class="legend">${present.map(g=>`<span><i style="background:var(--c-${g})"></i>${grpLabel(g)}</span>`).join("")}</div>`;
 }
@@ -1494,8 +1497,8 @@ function trendSlides(V,f,e,costs){
 function allEntries(){
  const V=veh(),fs=fuelStats(V),cm=Object.assign({},...fs.map(x=>x.st.map)),e=hasCharge(V)?evStats():null,u=U(),lf=Object.assign({},...fs.map(x=>legs(x.st.list))),lc=legs(mine(S.charges));
  return[
-  ...mine(S.fuel).map(x=>({type:"fuel",x,leg:lf[x.id],ic:"pump",color:"var(--c-fuel)",title:t("fillUp"),amount:fuelTotal(x),act:"fuelEdit",sub:`${num(x.qty,2)} ${u.v}${x.grade?" · "+gradeLabel(x.grade):""}`,extra:cm[x.id]!=null?`${num(cm[x.id],2)} ${u.cu}`:""})),
-  ...mine(S.charges).map(x=>({type:"charge",x,leg:lc[x.id],ic:"bolt",color:"var(--c-charge)",title:t("charging"),amount:chargeTotal(x),act:"chargeEdit",sub:`${num(x.kwh,1)} kWh · ${t("ct")[x.ct]||""}`,extra:e?.map[x.id]!=null?`${num(e.map[x.id],1)} ${u.ecu}`:""})),
+  ...mine(S.fuel).map(x=>({type:"fuel",x,leg:lf[x.id],ic:"pump",color:"var(--c-fuel)",title:t("fillUp"),amount:fuelTotal(x),act:"fuelEdit",sub:`${num(x.qty,2)} ${u.v}${x.grade?" · "+gradeLabel(x.grade):""}`,extra:cm[x.id]!=null?`${num(cm[x.id],2)} ${u.cu}${+x.price?`<br>${money(u.used(cm[x.id],1)*x.price)}/${u.d}`:""}`:""})),
+  ...mine(S.charges).map(x=>({type:"charge",x,leg:lc[x.id],ic:"bolt",color:"var(--c-charge)",title:t("charging"),amount:chargeTotal(x),act:"chargeEdit",sub:`${num(x.kwh,1)} kWh · ${t("ct")[x.ct]||""}`,extra:e?.map[x.id]!=null?`${num(e.map[x.id],1)} ${u.ecu}${+x.price?`<br>${money(u.used(e.map[x.id],1)*x.price)}/${u.d}`:""}`:""})),
   ...mine(S.services).map(x=>({type:"cost",x,ic:KIND_IC[x.kind]||"dots",color:`var(--c-${GROUP[x.kind]||"oth"})`,title:x.title||kindLabel(x.kind),amount:+x.cost||0,act:"costEdit",sub:kindLabel(x.kind),extra:""}))
  ].sort((a,b)=>(b.x.date+(b.x.time||"")).localeCompare(a.x.date+(a.x.time||""))||(b.x.odo||0)-(a.x.odo||0));
 }
@@ -1566,6 +1569,10 @@ function viewReports(){
  const costs=allCosts().filter(x=>inR(x.date)),total=sum(costs,x=>x.amount),months=monthList(a,b,costs);
  const odos=[...mine(S.fuel),...mine(S.charges),...mine(S.services)].filter(x=>inR(x.date)&&x.odo).map(x=>+x.odo);
  const dist=odos.length>1?Math.max(...odos)-Math.min(...odos):0;
+ // the energy bought at the first fill-up of each fuel and the first charge was used before the distance counted here
+ const firstOf=list=>list.filter(x=>inR(x.date)&&x.odo).sort((x,y)=>x.odo-y.odo)[0],grades={};
+ mine(S.fuel).forEach(f=>(grades[f.grade||defGrade(V)]||(grades[f.grade||defGrade(V)]=[])).push(f));
+ const before=sum(Object.values(grades).map(firstOf).filter(Boolean),fuelTotal)+(firstOf(mine(S.charges))?chargeTotal(firstOf(mine(S.charges))):0);
  const sel=`<select id="periodSel" style="width:auto"><option value="12m" ${period==="12m"?"selected":""}>${t("p12m")}</option>${years.map(y=>`<option ${period===y?"selected":""}>${y}</option>`).join("")}<option value="all" ${period==="all"?"selected":""}>${t("pAll")}</option></select>`;
  const head=`<div class="row" style="margin-bottom:12px"><h2 style="margin:0">${ic("chart")}${t("reports")}</h2><span class="sp"></span>${sel}</div>
  <div class="card row">${tile("doc","var(--accent)")}<div style="flex:1;min-width:min(180px,100%)"><b>${t("saleReport")}</b><div class="muted" style="font-size:13px">${t("saleReportHint")}</div></div><button class="primary" data-act="report">${ic("doc")}PDF</button></div>`;
@@ -1581,7 +1588,7 @@ function viewReports(){
  const ctRows=CT.map(k=>{const l=ch.filter(c=>c.ct===k),kwh=sum(l,c=>+c.kwh||0),cost=sum(l,chargeTotal);return{k,n:l.length,kwh,cost}}).filter(r=>r.n);
  return head+`<div class="stats">
   ${(()=>{const ma=monthlyAvg(costs,a,b);return stat(t("totalCost"),money(total),"")+stat(t("perMonth"),ma?money(ma.value):"—",ma?t("avgMonthNote").replace("{n}",num(ma.months,1)):t("avgTooShort"))})()}
-  ${stat(t("distance"),num(dist,0),u.d)}${stat(`${t("perKm")} ${u.d}`,dist?money(total/dist):"—","")}
+  ${stat(t("distance"),num(dist,0),u.d)}${stat(`${t("perKm")} ${u.d}`,dist?money((total-before)/dist):"—",t("allCostsNote"))}
  </div>
  <div class="card"><div class="ch">${ic("calendar")}<span>${t("monthly")}</span></div>${stackedBars(byMonth)}</div>
  <div class="card"><div class="ch">${ic("chart")}<span>${t("byCategory")}</span></div>${hbars(kindRows)}</div>
@@ -1751,7 +1758,7 @@ function demoState(lang,car){
 }
 
 /* ---------- install & notifications ---------- */
-const APP_VERSION="v33"; // keep in sync with VERSION in sw.js
+const APP_VERSION="v34"; // keep in sync with VERSION in sw.js
 let installEvt=null;
 const isNative=!!window.Capacitor?.isNativePlatform?.(); // running as the Google Play / App Store app
 if(isNative)Cap("App")?.addListener("backButton",()=>{
