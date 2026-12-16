@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer. Cloud backup (25 MB limit): only the small copy of the entries, written by the app to files/backup/.
+     Transfer to a new phone (no limit): that copy and the web view's storage, so photos move too. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="backup/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="backup/" />
+        <include domain="root" path="app_webview/" />
+    </device-transfer>
+</data-extraction-rules>

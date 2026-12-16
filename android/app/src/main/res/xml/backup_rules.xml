@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the Google backup gets only the small copy of the entries (photos make the web view's data too big for its 25 MB limit). -->
+<full-backup-content>
+    <include domain="file" path="backup/" />
+</full-backup-content>
