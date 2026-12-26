@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://polskalaunch.pl; style-src 'unsafe-inline'; font-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Tankvia – spalanie i koszty auta ze zdjęcia paragonu</title>
+<meta name="description" content="Zrób zdjęcie paragonu z tankowania, a Tankvia policzy realne spalanie i koszty Twojego auta. Benzyna, diesel, LPG, hybryda i elektryk. Aplikacja na Androida.">
+<link rel="canonical" href="https://hofi9014.github.io/refuelling/tankvia.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Tankvia – spalanie i koszty auta ze zdjęcia paragonu">
+<meta property="og:description" content="Zrób zdjęcie paragonu z tankowania, a Tankvia policzy realne spalanie i koszty Twojego auta.">
+<meta property="og:url" content="https://hofi9014.github.io/refuelling/tankvia.html">
+<meta property="og:image" content="https://hofi9014.github.io/refuelling/strona/udostepnianie.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14233A">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+FEFF}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+FEFF}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+FEFF}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+FEFF}
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+FEFF}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+FEFF}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+:root{--navy:#14233A;--amber:#E0AE4B;--bg:#E7EBF0;--card:#FAFBFD;--text:#14233A;--muted:#4C5B6E;--line:#CFD7E1}
+@media (prefers-color-scheme:dark){:root{--bg:#0B111A;--card:#121A26;--text:#E9EEF5;--muted:#A3B0C0;--line:#293648}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 18px/1.6 Barlow,system-ui,sans-serif}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2,.brand,.btn{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1,h2{line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,42px);font-weight:700}
+p{margin:14px 0 0;max-width:34em}
+
+.top{background:var(--navy);color:#F2F5F9;border-bottom:5px solid var(--amber);overflow:hidden}
+.brand{display:flex;align-items:center;gap:12px;padding:20px 0;font-size:26px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.brand img{width:40px;height:40px;border-radius:9px}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:start;padding:44px 0 0}
+h1{font-size:clamp(42px,6.6vw,74px);font-weight:700}
+.hero p{font-size:20px;color:#C9D3E0}
+.hero .phone{width:300px;height:470px;justify-self:center;overflow:hidden;border:9px solid #05080D;border-bottom:0;border-radius:36px 36px 0 0}
+.odo{display:flex;align-items:center;gap:5px;margin:0 0 24px;font:700 34px/1 "Barlow Condensed",sans-serif}
+.odo b{width:36px;padding:9px 0;text-align:center;border-radius:5px;background:#05080D;box-shadow:inset 0 9px 9px -7px #ffffff33,inset 0 -9px 9px -7px #000}
+.odo b:last-of-type{background:var(--amber);color:var(--navy)}
+.odo span{margin-left:8px;font:500 19px Barlow,sans-serif;color:#C9D3E0}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin:30px 0 48px}
+.btn{display:inline-block;padding:15px 28px;border-radius:9px;background:var(--amber);color:#14233A;font-size:22px;font-weight:700;text-decoration:none}
+.btn:hover{background:#EDC068}
+.cta small{font-size:16px;color:#C9D3E0}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding:72px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row.flip>div{order:2}
+.row img{width:100%;max-width:420px;margin:0 auto;border:1px solid var(--line);border-radius:14px}
+.fuel{background:var(--card);border-block:1px solid var(--line);padding:64px 0}
+dl{display:grid;grid-template-columns:repeat(2,1fr);gap:0 48px;margin:28px 0 0}
+dl div{padding:16px 0;border-top:1px solid var(--line)}
+dt{font-weight:600}
+dd{margin:2px 0 0;color:var(--muted)}
+.data{padding:72px 0}
+.end{background:var(--navy);color:#F2F5F9;border-top:5px solid var(--amber);padding:56px 0 32px}
+.end .cta{margin-bottom:44px}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-top:24px;border-top:1px solid #33435A;font-size:16px;color:#C9D3E0}
+footer a{padding:6px 0}
+@media (max-width:760px){
+ .hero{grid-template-columns:1fr;gap:0;padding-top:20px}
+ .cta{margin-bottom:40px}
+ .hero .phone{height:380px}
+ .row{grid-template-columns:1fr;gap:32px;padding:48px 0}
+ .row.flip>div{order:0}
+ dl{grid-template-columns:1fr}
+ .fuel,.data{padding:48px 0}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="brand"><img src="icons/icon-192.png" width="40" height="40" alt="">Tankvia</div>
+ <div class="hero">
+  <div>
+   <div class="odo" aria-hidden="true"><b>0</b><b>1</b><b>9</b><b>9</b><b>0</b><b>5</b><span>km</span></div>
+   <h1>Ile naprawdę kosztuje Cię auto?</h1>
+   <p>Zrób zdjęcie paragonu z tankowania. Tankvia odczyta litry i cenę, a potem policzy spalanie i miesięczne wydatki.</p>
+   <div class="cta"><a class="btn" href="https://play.google.com/store/apps/details?id=com.hofitech.tankvia">Pobierz z Google Play</a><small>Android, za darmo, bez zakładania konta</small></div>
+  </div>
+  <div class="phone"><img src="strona/pulpit.webp" width="640" height="1138" alt="Pulpit Tankvii: średnie spalanie 6,41 L/100 km, ostatnia cena paliwa i koszt 100 km"></div>
+ </div>
+</div></header>
+
+<main>
+ <div class="wrap">
+  <section class="row"><div>
+   <h2>Zdjęcie zamiast przepisywania</h2>
+   <p>Zrób zdjęcie paragonu albo dystrybutora. Kwota, litry i cena wpiszą się same, a z paragonu także data, stacja i paliwo. Ty dopisujesz przebieg.</p>
+   </div><img src="strona/zdjecie.webp" width="716" height="1008" alt="Formularz tankowania z kwotą, litrami i ceną odczytanymi z dystrybutora" loading=lazy></section>
+  <section class="row flip"><div>
+   <h2>Wszystkie wydatki, nie tylko paliwo</h2>
+   <p>Serwisy, naprawy, opony, OC i parkingi trafiają do jednego raportu. Widzisz koszt 1 km i to, w którym miesiącu auto kosztowało najwięcej.</p>
+   <p>O końcu polisy i przeglądzie aplikacja przypomni 7 dni wcześniej.</p>
+   </div><img src="strona/raporty.webp" width="760" height="748" alt="Raport: łączny koszt, średnia na miesiąc, koszt 1 km i wykres kosztów miesięcznych" loading=lazy></section>
+  <section class="row"><div>
+   <h2>Koszt trasy, zanim ruszysz</h2>
+   <p>Podaj, skąd i dokąd jedziesz. Tankvia weźmie Twoje spalanie i ostatnią cenę paliwa, a potem pokaże koszt przejazdu, także na osobę.</p>
+   </div><img src="strona/trasa.webp" width="760" height="1177" alt="Trasa Bydgoszcz–Gdańsk na mapie: 168 km, 10,8 litra, 68,54 zł, 34,27 zł na osobę" loading=lazy></section>
+ </div>
+
+ <section class="fuel"><div class="wrap">
+  <h2>Liczy każdy napęd po swojemu</h2>
+  <dl>
+   <div><dt>Benzyna i diesel</dt><dd>Realne spalanie między tankowaniami do pełna</dd></div>
+   <div><dt>LPG</dt><dd>Gaz i benzyna liczone osobno</dd></div>
+   <div><dt>Hybryda plug-in</dt><dd>Prąd i paliwo liczone osobno</dd></div>
+   <div><dt>Elektryk</dt><dd>kWh/100 km i ładowania w domu, w pracy i na trasie</dd></div>
+  </dl>
+ </div></section>
+
+ <section class="data"><div class="wrap">
+  <h2>Twoje wpisy są na Twoim telefonie</h2>
+  <p>Nie zakładasz konta. Samochody, wpisy i zdjęcia zapisują się na telefonie, a kopię możesz w każdej chwili wyeksportować. Android może też trzymać kopię wpisów (bez zdjęć) na Twoim koncie Google. Mapy i wyszukiwanie stacji korzystają z internetu. <a href="privacy.html">Szczegóły są w polityce prywatności</a>.</p>
+ </div></section>
+</main>
+
+<div class="end"><div class="wrap">
+ <h2>Zacznij od następnego tankowania</h2>
+ <div class="cta"><a class="btn" href="https://play.google.com/store/apps/details?id=com.hofitech.tankvia">Pobierz z Google Play</a><small>Nie masz Androida? <a href="./">Otwórz Tankvię w przeglądarce</a> (bez odczytu zdjęć)</small></div>
+ <footer><span>© 2026 HofiTech</span><a href="privacy.html">Polityka prywatności</a><a href="https://github.com/hofi9014/refuelling/issues">Kontakt</a><!-- PolskaLaunch: odznaka tutaj --></footer>
+</div></div>
+</body>
+</html>

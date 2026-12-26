@@ -31,7 +31,7 @@ self.addEventListener("fetch", e => {
     // no-cache: skip the browser's HTTP cache (GitHub Pages keeps pages for 10 min) so updates arrive on the next launch
     e.respondWith(fetch(req, { cache: "no-cache" }).then(res => {
       const copy = res.clone();
-      caches.open(CACHE).then(c => c.put("./index.html", copy));
+      if (res.ok && /\/(index\.html)?$/.test(new URL(req.url).pathname)) caches.open(CACHE).then(c => c.put("./index.html", copy));
       return res;
     }).catch(() => caches.match("./index.html")));
     return;
