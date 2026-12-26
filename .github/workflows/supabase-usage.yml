@@ -1,4 +1,4 @@
-# Daily check of the shared price database against Supabase's free plan.
+# Check (4 times a day) of the shared price database against Supabase's free plan.
 # Opens an issue labelled "krytyczne" (GitHub notifies the owner by e-mail and in the GitHub app) when
 #  - the database or the monthly download estimate passes 70% of the free plan, or
 #  - the database doesn't answer (e.g. the free project was paused).
@@ -7,7 +7,7 @@ name: Supabase usage check
 
 on:
   schedule:
-    - cron: "0 6 * * *"   # every day at 06:00 UTC
+    - cron: "17 1,7,13,19 * * *"   # 4 times a day (UTC); the free project is paused when it gets only a query or so a day
   workflow_dispatch:
 
 permissions:
